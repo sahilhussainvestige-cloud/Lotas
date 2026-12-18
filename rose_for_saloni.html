@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>For Saloni ❤️</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at center,#260b20 0%,#100711 55%,#050308 100%);color:#fff;font-family:Georgia,serif;display:grid;place-items:center;padding:18px}
+main{width:min(900px,100%);text-align:center}.tag{color:#ff9acb;letter-spacing:4px;font:12px Arial,sans-serif}h1{font-size:clamp(28px,5vw,48px);margin:10px 0;color:#ffd2e7;text-shadow:0 0 18px #ff398d}p{color:#e8b9d1;margin:0 0 14px}
+canvas{width:100%;max-height:70vh;aspect-ratio:16/10;display:block;border:1px solid #743052;border-radius:18px;background:#08040b;box-shadow:0 0 45px #a51b6540}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px 0}
+button{border:0;border-radius:30px;padding:12px 20px;background:#f04491;color:white;font-weight:bold;font-size:15px;cursor:pointer}button.alt{background:#49213b;color:#ffd9eb}
+small{display:block;color:#bd9db3;font:12px Arial,sans-serif;margin-top:10px}
+</style></head>
+<body><main>
+<div class="tag">A LITTLE GIFT MADE OF LOVE</div>
+<h1>For Saloni ❤️</h1>
+<p>A rose made from tiny little “I love you Saloni” letters</p>
+<canvas id="art" width="1200" height="750"></canvas>
+<div class="controls"><button id="again">Replay animation</button><button id="save">Save rose image</button></div>
+<small>Watch the tiny letters gather together to create the rose.</small>
+</main>
+<script>
+const c=document.getElementById('art'),x=c.getContext('2d'),W=c.width,H=c.height;
+const phrase='I LOVE YOU SALONI  ♥  ';
+let pts=[];
+function rosePoint(t,layer){
+ const r=185*(.55+.45*Math.sin(5*t)**2);
+ return {x:600+Math.cos(t)*r*(.82+.18*Math.cos(3*t)),y:350+Math.sin(t)*r*.72};
+}
+for(let i=0;i<2600;i++){
+ const t=Math.random()*Math.PI*2, layer=Math.random();
+ const p=rosePoint(t,layer);
+ const spread=rand(-13,13);
+ pts.push({x:p.x+spread,y:p.y+spread,delay:Math.random()*.65,phase:Math.random()*6.28,size:rand(10,15)});
+}
+function rand(a,b){return a+Math.random()*(b-a)}
+let start=performance.now();
+function draw(now){
+ const elapsed=(now-start)/1000,progress=Math.min(1,elapsed/3.5);
+ x.clearRect(0,0,W,H);
+ const bg=x.createRadialGradient(600,340,20,600,350,600);bg.addColorStop(0,'#26091c');bg.addColorStop(1,'#050308');x.fillStyle=bg;x.fillRect(0,0,W,H);
+ // stem and leaves
+ x.save();x.strokeStyle='#4eaa65';x.lineWidth=13;x.lineCap='round';x.beginPath();x.moveTo(600,480);x.quadraticCurveTo(620,580,590,680);x.stroke();
+ x.fillStyle='#237b48';x.beginPath();x.ellipse(545,570,65,23,-.45,0,Math.PI*2);x.fill();x.beginPath();x.ellipse(635,615,67,24,.45,0,Math.PI*2);x.fill();x.restore();
+ // petals made of repeated tiny lettering
+ x.textAlign='center';x.textBaseline='middle';
+ pts.forEach((p,i)=>{
+   const show=Math.max(0,Math.min(1,(progress-p.delay)*3));
+   if(!show)return;
+   const wobble=(1-progress)*22;
+   const xx=600+(p.x-600)*show+Math.sin(elapsed*1.8+p.phase)*wobble;
+   const yy=350+(p.y-350)*show+Math.cos(elapsed*1.6+p.phase)*wobble;
+   x.font=`bold ${p.size}px Arial`;
+   x.fillStyle=`hsla(${330+(i%24)},95%,${65+(i%3)*6}%,${.45+.5*progress})`;
+   x.shadowColor='#ff2d87';x.shadowBlur=progress*8;
+   x.fillText(phrase.slice(i%phrase.length).split('  ')[0].slice(0,15),xx,yy);
+ });
+ x.shadowBlur=0;
+ // title beneath flower
+ if(progress>.65){x.globalAlpha=Math.min(1,(progress-.65)*3);x.fillStyle='#ffe0ef';x.font='bold 34px Georgia';x.fillText('I LOVE YOU SALONI',600,710);x.globalAlpha=1}
+ if(elapsed<7)requestAnimationFrame(draw);
+}
+document.getElementById('again').onclick=()=>{start=performance.now();requestAnimationFrame(draw)};
+document.getElementById('save').onclick=()=>{const a=document.createElement('a');a.download='rose-for-saloni.png';a.href=c.toDataURL('image/png');a.click()};
+requestAnimationFrame(draw);
+</script></body></html>
